@@ -991,6 +991,22 @@ Output JSON WAJIB:
         console.warn(`⚠️ Catatan AI OCR Screening: ${visionErr.message}`);
       }
     }
+
+    // 9B. Publish Resmi ke CERN Zenodo (Minting & Aktivasi Publik DOI Permanen)
+    console.log(`\n🌐 [Zenodo Publisher] Mengunggah PDF & mengaktifkan publikasi DOI resmi di Zenodo (CERN)...`);
+    try {
+      execSync(`python3 scripts/zenodo-publisher.py --slug ${saveResult.slug}`, { cwd: rootDir, stdio: 'inherit' });
+    } catch (zenodoErr) {
+      console.warn(`⚠️ Peringatan rilis Zenodo: ${zenodoErr.message}`);
+    }
+
+    // 9C. Sinkronisasi ke OSF (Center for Open Science) & Minting DOI OSF + Recompile PDF Final
+    console.log(`\n🌐 [OSF Sync] Merilis preprint ilmiah ke OSF & minting DOI resmi...`);
+    try {
+      execSync(`python3 scripts/sync-osf-papers.py ${saveResult.slug}`, { cwd: rootDir, stdio: 'inherit' });
+    } catch (osfErr) {
+      console.warn(`⚠️ Peringatan rilis OSF: ${osfErr.message}`);
+    }
   }
 
   // 10. Build & Deploy ke Cloudflare Pages

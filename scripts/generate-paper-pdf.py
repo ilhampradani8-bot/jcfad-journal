@@ -269,13 +269,13 @@ def clean_inline(text, is_body=False, aggressive_unbold=False, extra_quote_vars=
     # 3. Academic Bold & Italic Management: Convert Markdown formatting to Typst standard
     # Di Typst: *word* = BOLD, _word_ = ITALIC. Di Markdown: *word* = ITALIC, **word** = BOLD.
     # Konversi ini memastikan istilah botani (*Shorea javanica*), latin, dan hukum adat menjadi murni italic.
+    struct_bolds = []
     if is_body:
         if aggressive_unbold:
             t = re.sub(r'\*\*\*(.*?)\*\*\*', r'_\1_', t)
             t = re.sub(r'\*\*(.*?)\*\*', r'\1', t)
             t = re.sub(r'(?<!\*)\*([^*\n]+)\*(?!\*)', r'_\1_', t)
         else:
-            struct_bolds = []
             def preserve_structural_bold(m):
                 inner = m.group(1).strip()
                 if re.match(r'^(?:Table|Tabel|Figure|Gambar|Bagan|Theorem|Lemma|Definition|Corollary|Case|Equation|Model|Step)\s+\d+[:.]', inner, re.IGNORECASE) or \
@@ -288,8 +288,6 @@ def clean_inline(text, is_body=False, aggressive_unbold=False, extra_quote_vars=
             t = re.sub(r'\*\*(.*?)\*\*', preserve_structural_bold, t)
             # Konversi sisa single asterisk (*term*) menjadi Typst italic (_term_)
             t = re.sub(r'(?<!\*)\*([^*\n]+)\*(?!\*)', r'_\1_', t)
-            for idx, sb in enumerate(struct_bolds):
-                t = t.replace(f"__STR_BOLD_{idx}__", sb)
     else:
         t = re.sub(r'\*\*\*(.*?)\*\*\*', r'*_\1_*', t)
         t = re.sub(r'\*\*(.*?)\*\*', r'*\1*', t)
@@ -310,9 +308,14 @@ def clean_inline(text, is_body=False, aggressive_unbold=False, extra_quote_vars=
             s = s.replace('@', '\\@').replace('#', '\\#')
             s = s.replace('{', '\\{').replace('}', '\\}')
             s = s.replace('$', '\\$')
-            s = s.replace('_', '\\_')
+            s = re.sub(r'(?<!\\)_', r'\\_', s)
+            if is_body or s.count('*') % 2 != 0:
+                s = re.sub(r'(?<!\\)\*', r'\\*', s)
             out.append(s)
     t = "".join(out)
+
+    for idx, sb in enumerate(struct_bolds):
+        t = t.replace(f"__STR_BOLD_{idx}__", sb)
 
     # 5. Restore inline math
     for idx, math_str in enumerate(math_inlines):

@@ -175,8 +175,13 @@ def publish_paper_to_zenodo(slug, title, abstract, keywords, pdf_filename, dep_i
             )
             with urllib.request.urlopen(get_req) as resp:
                 dep = json.loads(resp.read().decode())
-            bucket_url = dep.get("links", {}).get("bucket")
-            print(f"📦 Menggunakan Draft Deposition yang sudah di-reserve: ID {dep_id}")
+            if dep.get("submitted", False):
+                print(f"⚠️ Draft ID {dep_id} sudah terbit sebelumnya (submitted=True), membuat draft baru...")
+                dep_id = None
+                bucket_url = None
+            else:
+                bucket_url = dep.get("links", {}).get("bucket")
+                print(f"📦 Menggunakan Draft Deposition yang sudah di-reserve: ID {dep_id}")
         except Exception as e:
             print(f"⚠️ Draft ID {dep_id} tidak dapat dimuat ({e}), membuat draft baru...")
             dep_id = None
