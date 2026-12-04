@@ -650,8 +650,16 @@ export async function fetchAllNews() {
     console.error('Failed to fetch Google Sheets CSV live:', err);
   }
 
-  // Urutkan artikel gabungan: ID nomor terbesar / tanggal terbaru di atas
+  // Urutkan artikel gabungan: tanggal terbit terbaru (publishedIso) di atas, lalu ID nomor terbesar sebagai tie-breaker
   allArticles.sort((a, b) => {
+    const timeA = a.publishedIso ? Date.parse(a.publishedIso) : NaN;
+    const timeB = b.publishedIso ? Date.parse(b.publishedIso) : NaN;
+    if (!isNaN(timeA) && !isNaN(timeB) && timeA !== timeB) {
+      return timeB - timeA;
+    }
+    if (!isNaN(timeB) && isNaN(timeA)) return 1;
+    if (!isNaN(timeA) && isNaN(timeB)) return -1;
+
     const numA = parseFloat(a.id);
     const numB = parseFloat(b.id);
     if (!isNaN(numA) && !isNaN(numB)) {
