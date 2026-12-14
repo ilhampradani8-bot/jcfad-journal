@@ -132,7 +132,7 @@ const journalIndexSchema = {
           <div class="issue-banner-label">CURRENT ISSUE</div>
           <h2 class="issue-banner-title">{currentIssue}</h2>
           <div class="issue-banner-meta">
-            Published: November 2026 &bull; Krui, Pesisir Barat &amp; Jakarta &bull; <strong>{articles.length} Empirical Papers Indexed</strong>
+            Published: November &ndash; December 2026 &bull; Krui, Pesisir Barat &amp; Jakarta &bull; <strong>{articles.length} Empirical Papers Indexed</strong>
           </div>
         </div>
       </div>
@@ -160,6 +160,7 @@ const journalIndexSchema = {
                 <div class="entry-meta-top">
                   <span class="entry-art-id">Art. ID: {doi.split('.').pop()}</span>
                   <span class="entry-category-text">{art.tag || 'EMPIRICAL RESEARCH ARTICLE'}</span>
+                  <span class="entry-category-text" style="background: #eef2ff; color: #1e3a8a;">{art.date || '2026'}</span>
                   <span class="entry-doi-text">DOI: <a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer" itemprop="sameAs">{doi}</a></span>
                 </div>
 

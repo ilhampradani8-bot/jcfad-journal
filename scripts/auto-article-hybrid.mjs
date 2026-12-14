@@ -187,28 +187,39 @@ function sanitizeUnicodeForAcademic(text) {
 
 // ── ANTI-REPETITION & TOPIC SELECTION ENGINE ────────────────────────────────
 function selectMostDiverseDomain(domains, existingHistory) {
-  const historyText = (existingHistory || []).map(h => (h.title || '').toLowerCase()).join(' ');
+  const norm = (s) => (s || '').toLowerCase().replace(/[\u2010-\u2015\u2212]/g, '-');
+  const historyList = existingHistory || [];
+  const historyText = historyList.map(h => norm(h.title)).join(' ');
+  const recentList = historyList.slice(-7);
 
   const scoredDomains = domains.map(d => {
     let score = 0;
+    const dTag = norm(d.tag);
     for (const kw of (d.keywords || [])) {
-      const regex = new RegExp(kw.toLowerCase(), 'g');
-      const matches = historyText.match(regex);
-      if (matches) score += matches.length;
+      const kNorm = norm(kw);
+      const matches = historyText.split(kNorm).length - 1;
+      score += matches;
     }
+    // Penalti berat jika tema/tag baru saja terbit dalam 7 artikel terakhir
+    recentList.forEach((h, idx) => {
+      const recencyWeight = (idx + 1) * 20;
+      const hTitle = norm(h.title);
+      const hTag = norm(h.tag);
+      if (hTag && dTag && hTag === dTag) score += recencyWeight;
+      const kwHits = (d.keywords || []).filter(kw => hTitle.includes(norm(kw))).length;
+      if (kwHits >= 2) score += recencyWeight;
+    });
     return { domain: d, score };
   });
 
-  // Urutkan dari skor frekuensi terkecil (paling jarang / belum pernah dibahas)
+  // Urutkan dari skor frekuensi + resensi terkecil (paling jarang & paling lama tidak terbit)
   scoredDomains.sort((a, b) => a.score - b.score);
 
-  // Ambil semua kandidat dengan skor kemunculan terendah
   const minScore = scoredDomains[0].score;
   const leastUsedCandidates = scoredDomains.filter(d => d.score === minScore);
 
-  // Acak secara adil (random shuffle) di antara tema-tema yang paling minim dibahas
   const chosen = leastUsedCandidates[Math.floor(Math.random() * leastUsedCandidates.length)].domain;
-  console.log(`🎲 Seleksi Anti-Duplikasi Pesisir Barat: Terpilih "${chosen.theme}" (Frekuensi Terdahulu: ${minScore})`);
+  console.log(`🎲 Seleksi Anti-Duplikasi Pesisir Barat: Terpilih "${chosen.theme}" (Skor Resensi: ${minScore})`);
   return chosen;
 }
 
@@ -543,7 +554,7 @@ async function saveToCloudflareD1(finalArticle, scholarDoi, selectedDomain = {})
   const dateStr = formatDateIndo(now);
   const isoStr = now.toISOString();
   const cleanTitle = sanitizeUnicodeForAcademic(finalArticle.final_title);
-  const slug = slugify(cleanTitle);
+  let slug = slugify(cleanTitle);
   const cleanExcerpt = sanitizeUnicodeForAcademic(finalArticle.final_excerpt);
   const cleanContent = sanitizeUnicodeForAcademic(finalArticle.final_content);
   const cleanRefs = (finalArticle.final_references || []).map(r => sanitizeUnicodeForAcademic(r));
@@ -551,6 +562,25 @@ async function saveToCloudflareD1(finalArticle, scholarDoi, selectedDomain = {})
   const doiValue = scholarDoi || '10.5281/zenodo.pending';
   const tagValue = selectedDomain.tag || 'KAJIAN EMPIRIS & FEASIBILITY STUDY';
   const kwList = selectedDomain.keywords ? selectedDomain.keywords.join(', ') : 'Pesisir Barat, Krui, SINTA 1, Scopus';
+
+  // Cegah overwrite baris D1 lama yang sudah punya DOI Zenodo berbeda
+  try {
+    const checkSlugRes = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/d1/database/${CLOUDFLARE_D1_DATABASE_ID}/query`,
+      {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${CLOUDFLARE_API_TOKEN}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sql: 'SELECT id, doi FROM articles WHERE slug = ?', params: [slug] })
+      }
+    );
+    const checkSlugJson = await checkSlugRes.json();
+    const existingRow = checkSlugJson?.result?.[0]?.results?.[0];
+    if (existingRow && existingRow.doi && existingRow.doi !== doiValue && existingRow.doi.startsWith('10.5281/zenodo.')) {
+      const suffix = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      slug = `${slug}-${suffix}`;
+      console.log(`🛡️ Slug bertabrakan dengan artikel lama (${existingRow.doi}). Menggunakan slug unik baru: ${slug}`);
+    }
+  } catch (e) {}
 
   const query = `INSERT INTO articles (slug, title, excerpt, content, tag, date, published_iso, image_url, read_time, keywords, author, article_type, seo_score, doi, references_list, status)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, 'published')
@@ -637,6 +667,7 @@ async function main() {
 
   // 1. Pilih Domain Riset (Anti-Perulangan dengan Algoritma Least-Frequency Shuffle)
   let selectedDomain;
+  let historyList = [];
   if (CUSTOM_TOPIC) {
     selectedDomain = {
       theme: CUSTOM_TOPIC,
@@ -646,7 +677,7 @@ async function main() {
     };
   } else {
     console.log(`\n📚 Mengambil riwayat publikasi terdahulu dari D1 & registry lokal...`);
-    const historyList = await fetchPublishedHistory();
+    historyList = await fetchPublishedHistory();
     console.log(`   📊 Ditemukan ${historyList.length} publikasi sebelumnya.`);
     selectedDomain = selectMostDiverseDomain(STRATEGIC_RESEARCH_DOMAINS, historyList);
   }
@@ -684,7 +715,12 @@ Output JSON:
   "tables_plan": ["Tabel 1: Parameter Baseline", "Tabel 2: Hasil Simulasi & Sensitivitas", "Tabel 3: Evaluasi Risiko / Dampak"],
   "legal_doctrine_plan": "Operasionalisasi KUHPerdata (1243, 1244-1245, 1338(3)) atau Hukum Adat Sai Batin"
 }`;
-  const plan = await callGroqAPI(MODEL_GROQ_NOVELTY, sys1, `Tema: ${selectedDomain.theme}\nAngle: ${selectedDomain.angle}`);
+  const recentTitlesText = (historyList || []).slice(-12).map(h => `- ${h.title}`).join('\n');
+  const plan = await callGroqAPI(
+    MODEL_GROQ_NOVELTY,
+    sys1,
+    `Tema: ${selectedDomain.theme}\nAngle: ${selectedDomain.angle}\n\nDAFTAR JUDUL SUDAH TERBIT (DILARANG KERAS MENGULANG ATAU MIRIP):\n${recentTitlesText || '(belum ada)'}`
+  );
   if (CUSTOM_TOPIC) {
     plan.formal_title = CUSTOM_TOPIC;
   }
