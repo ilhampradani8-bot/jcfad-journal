@@ -1045,14 +1045,20 @@ Output JSON WAJIB:
     }
   }
 
-  // 10. Build & Deploy ke Cloudflare Pages
+  // 10. Build & Deploy ke Cloudflare Pages (dengan retry otomatis 1x jika jaringan transient error)
   if (!SKIP_DEPLOY && !IS_DRY_RUN) {
     console.log(`\n🚀 [Cloudflare Pages] Membangun & Menerbitkan Portal Jurnal ke Edge (jcfad-journal)...`);
     try {
       execSync('npm run build && npx wrangler pages deploy dist --project-name jcfad-journal --commit-dirty=true', { cwd: rootDir, stdio: 'inherit' });
       console.log(`✅ Berhasil dideploy ke Cloudflare Pages!`);
     } catch (deployErr) {
-      console.warn(`⚠️ Peringatan deploy Pages: ${deployErr.message}`);
+      console.warn(`⚠️ Peringatan deploy Pages (Percobaan 1): ${deployErr.message}. Mencoba ulang...`);
+      try {
+        execSync('npm run build && npx wrangler pages deploy dist --project-name jcfad-journal --commit-dirty=true', { cwd: rootDir, stdio: 'inherit' });
+        console.log(`✅ Berhasil dideploy ke Cloudflare Pages pada percobaan ulang!`);
+      } catch (retryErr) {
+        console.warn(`❌ Deploy Pages gagal setelah 2 percobaan (akan ditangani fallback GitHub autopush): ${retryErr.message}`);
+      }
     }
   }
 
