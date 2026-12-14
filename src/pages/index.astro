@@ -176,6 +176,9 @@ const journalIndexSchema = {
                   </a>
                   <span class="author-affil-text">— Research &amp; Development Division, PT CHAIN ASIA CONECT</span>
                 </div>
+                <div class="entry-date-row" style="font-size: 0.78rem; color: #475569; margin: 2px 0 8px 0;">
+                  <span>Published: <time datetime={art.publishedIso || ''} itemprop="datePublished"><strong>{art.date || '2026'}</strong></time></span>
+                </div>
 
                 <p class="entry-abstract-text" itemprop="description">
                   {cleanExcerpt}
