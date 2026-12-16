@@ -1,0 +1,28 @@
+---
+import Layout from '../layouts/Layout.astro';
+import JournalHeader from '../components/JournalHeader.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout
+  title="404 Not Found | JCFAD"
+  description="The requested scholarly article or page could not be found in the JCFAD archive."
+  canonical="https://journal.chainasiaconnect.co.id/404"
+>
+  <JournalHeader />
+  <main style="max-width: 760px; margin: 4rem auto; padding: 2rem 1.5rem; text-align: center;">
+    <p style="font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; margin-bottom: 0.5rem;">
+      HTTP 404 &bull; Resource Not Found
+    </p>
+    <h1 style="font-family: Georgia, serif; font-size: 2rem; color: #0f172a; margin-bottom: 1rem;">
+      Article or Page Not Found
+    </h1>
+    <p style="color: #475569; line-height: 1.6; margin-bottom: 2rem;">
+      The requested publication or page may have been moved or does not exist in the Journal of Coastal Frontiers &amp; Applied Development (JCFAD) archive.
+    </p>
+    <a href="/" style="display: inline-block; padding: 0.7rem 1.4rem; background: #0f172a; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 0.9rem;">
+      &larr; Return to Journal Home
+    </a>
+  </main>
+  <Footer />
+</Layout>

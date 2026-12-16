@@ -78,6 +78,51 @@ const journalIndexSchema = {
       }
     },
     {
+      "@type": "Organization",
+      "@id": "https://journal.chainasiaconnect.co.id/#publisher",
+      "name": publisherName,
+      "url": "https://journal.chainasiaconnect.co.id/",
+      "email": "info@chainasiaconnect.co.id",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://journal.chainasiaconnect.co.id/images/jcfad-seal.png"
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "email": "info@chainasiaconnect.co.id",
+        "contactType": "editorial office",
+        "availableLanguage": ["Indonesian", "English"]
+      },
+      "knowsAbout": [
+        "Regional Frontier Economics",
+        "Indonesian Civil Contract Law (KUHPerdata)",
+        "Supply Chain Finance",
+        "Cold-Chain Thermodynamics",
+        "Coastal Natural Resource Governance",
+        "Agroforestry Value Chains"
+      ],
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "JCFAD Open Access Scholarly Publications",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Open Access Empirical Research Articles (CC BY 4.0)"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Academic Monograph & Working Paper Series"
+            }
+          }
+        ]
+      }
+    },
+    {
       "@type": "WebSite",
       "@id": "https://journal.chainasiaconnect.co.id/#website",
       "url": "https://journal.chainasiaconnect.co.id/",
@@ -85,15 +130,45 @@ const journalIndexSchema = {
       "publisher": {
         "@id": "https://journal.chainasiaconnect.co.id/#publisher"
       },
-      "inLanguage": "id-ID"
+      "inLanguage": ["id-ID", "en-US"]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://journal.chainasiaconnect.co.id/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the Journal of Coastal Frontiers & Applied Development (JCFAD)?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "JCFAD is an open-access, peer-reviewed scholarly working paper journal published by PT CHAIN ASIA CONECT Research & Development Division, focusing on empirical regional economics, supply chain governance, cold-chain engineering, and Indonesian civil contract law in 3T frontier regions such as Pesisir Barat (Krui)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are JCFAD articles free to read and download?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. All articles and official PDF galleys on JCFAD are 100% Open Access under the Creative Commons Attribution 4.0 International (CC BY 4.0) license."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where are JCFAD papers archived and assigned DOIs?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Every published paper receives a permanent DataCite DOI via CERN Zenodo (10.5281/zenodo.*) and is archived for discoverability across OSF, Google Scholar, OpenAlex, and ORCID."
+          }
+        }
+      ]
     }
   ]
 };
 ---
 
 <Layout
-  title={`${journalTitle} (${journalAbbr}) | Official Open Access Journal`}
-  description="An open access peer-reviewed working paper series focusing on Pesisir Barat (Krui) regional development, commercial contract law under Indonesian Civil Code, and applied frontier field research."
+  title="JCFAD | Journal of Coastal Frontiers & Applied Development"
+  description="Open-access peer-reviewed working paper journal on Pesisir Barat regional development, Indonesian civil contract law, and frontier research."
   canonical="https://journal.chainasiaconnect.co.id"
   extraSchema={journalIndexSchema}
 >
@@ -171,7 +246,7 @@ const journalIndexSchema = {
                 <div class="entry-author-row" itemprop="author" itemscope itemtype="https://schema.org/Person">
                   <span class="author-primary"><strong itemprop="name">Ilham Pradani</strong></span>
                   <a href="https://orcid.org/0009-0008-1310-6169" target="_blank" rel="noopener noreferrer" class="classic-orcid-badge" title="Verified ORCID iD: 0009-0008-1310-6169" itemprop="identifier">
-                    <img src="/images/indexes/orcid.png" alt="ORCID" class="orcid-icon-img" />
+                    <img src="/images/indexes/orcid.png" alt="ORCID" class="orcid-icon-img" width="14" height="14" />
                     <span>0009-0008-1310-6169</span>
                   </a>
                   <span class="author-affil-text">— Research &amp; Development Division, PT CHAIN ASIA CONECT</span>
@@ -232,42 +307,42 @@ const journalIndexSchema = {
           <div class="classic-index-logo-grid">
             <!-- 0. Scopus Elsevier -->
             <a href="https://www.scopus.com" target="_blank" rel="noopener noreferrer" class="index-logo-tile" title="Scopus Elsevier Standard Indexing">
-              <img src="/images/indexes/scopus.png" alt="Scopus" style="max-height: 28px;" />
+              <img src="/images/indexes/scopus.png" alt="Scopus" width="110" height="28" style="max-height: 28px; width: auto;" />
             </a>
 
             <!-- 1. Google Scholar -->
             <a href="https://scholar.google.com" target="_blank" rel="noopener noreferrer" class="index-logo-tile" title="Google Scholar Index">
-              <img src="/images/indexes/google-scholar.webp" alt="Google Scholar" />
+              <img src="/images/indexes/google-scholar.webp" alt="Google Scholar" width="120" height="32" style="width: auto;" />
             </a>
 
             <!-- 2. Zenodo CERN -->
             <a href="https://zenodo.org" target="_blank" rel="noopener noreferrer" class="index-logo-tile" title="Zenodo Open Science Archive (CERN)">
-              <img src="/images/indexes/zenodo.png" alt="Zenodo" />
+              <img src="/images/indexes/zenodo.png" alt="Zenodo" width="110" height="32" style="width: auto;" />
             </a>
 
             <!-- 2b. Open Science Framework (OSF) -->
             <a href="https://osf.io/64xda/" target="_blank" rel="noopener noreferrer" class="index-logo-tile" title="Open Science Framework (OSF)">
-              <img src="/images/indexes/osf.png" alt="OSF" />
+              <img src="/images/indexes/osf.png" alt="OSF" width="110" height="32" style="width: auto;" />
             </a>
 
             <!-- 3. ResearchGate -->
             <a href="https://www.researchgate.net" target="_blank" rel="noopener noreferrer" class="index-logo-tile" title="ResearchGate Scientific Network">
-              <img src="/images/indexes/researchgate.svg" alt="ResearchGate" />
+              <img src="/images/indexes/researchgate.svg" alt="ResearchGate" width="120" height="28" style="width: auto;" />
             </a>
 
             <!-- 4. Crossref Metadata -->
             <a href="https://www.crossref.org" target="_blank" rel="noopener noreferrer" class="index-logo-tile" title="Crossref Digital Object Identifiers">
-              <img src="/images/indexes/crossref.png" alt="Crossref" />
+              <img src="/images/indexes/crossref.png" alt="Crossref" width="110" height="32" style="width: auto;" />
             </a>
 
             <!-- 5. ORCID Registry -->
             <a href="https://orcid.org/0009-0008-1310-6169" target="_blank" rel="noopener noreferrer" class="index-logo-tile" title="ORCID Researcher Registry">
-              <img src="/images/indexes/orcid.png" alt="ORCID" />
+              <img src="/images/indexes/orcid.png" alt="ORCID" width="100" height="32" style="width: auto;" />
             </a>
 
             <!-- 6. SINTA Guidelines -->
             <a href="https://sinta.kemdikbud.go.id" target="_blank" rel="noopener noreferrer" class="index-logo-tile" title="SINTA National Journal Standard">
-              <img src="/images/indexes/sinta.png" alt="SINTA" />
+              <img src="/images/indexes/sinta.png" alt="SINTA" width="110" height="32" style="width: auto;" />
             </a>
           </div>
         </div>
